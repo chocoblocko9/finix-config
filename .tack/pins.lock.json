@@ -1,0 +1,58 @@
+{
+  "community-modules": {
+    "type": "path",
+    "path": "/home/aaron/code/community-modules",
+    "lastModified": 1785707379,
+    "mtimeNanos": 1785707379624951816,
+    "treeSize": 403370,
+    "treeEntries": 600
+  },
+  "finix": {
+    "type": "path",
+    "path": "/home/aaron/code/finix/v5",
+    "lastModified": 1787001665,
+    "mtimeNanos": 1787001665880873073,
+    "treeSize": 1266434,
+    "treeEntries": 406
+  },
+  "nixpkgs": {
+    "type": "github",
+    "owner": "NixOS",
+    "repo": "nixpkgs",
+    "rev": "ffb3c9b700e759be2ef13237c9d8f953b32a1e46",
+    "narHash": "sha256-RD2kNWCG+Bjo6h+JVjWVNntZs2GtRoeY2xHjts/FNkA=",
+    "lastModified": 1787135253
+  },
+  "sessiond": {
+    "type": "git",
+    "url": "https://tangled.org/r0chd.pl/sessiond",
+    "ref": "HEAD",
+    "rev": "02675f3c7d766a3b9b7a36cdfa57e5ae4c4a8797",
+    "narHash": "sha256-O3PDIq1zXsFz3L7WiTNCTPJvKcb/MFnXY/DVj+3dHQs=",
+    "lastModified": 1786894245
+  },
+  "sessiond-backlight": {
+    "type": "git",
+    "url": "https://tangled.org/r0chd.pl/sessiond-backlight",
+    "ref": "HEAD",
+    "rev": "7b22e83623b67c1256ae3e46540338fee326336b",
+    "narHash": "sha256-WLcEmKoDjsibRZaC0RSdI6NVyKd5mgs24KmfKaJLv7Q=",
+    "lastModified": 1786563734
+  },
+  "sessiond-uaccess": {
+    "type": "git",
+    "url": "https://tangled.org/r0chd.pl/sessiond-uaccess",
+    "ref": "HEAD",
+    "rev": "379530b8d022012afeea22e8bfca27ff2b2cb8de",
+    "narHash": "sha256-jubB4S4yETaFrUEkAh753kMUo56HV98+KS4Yj4/UL8I=",
+    "lastModified": 1786446604
+  },
+  "sops-nix": {
+    "type": "github",
+    "owner": "Mic92",
+    "repo": "sops-nix",
+    "rev": "a8627b21b9107c5711c96b84f32a9a4b3d45295f",
+    "narHash": "sha256-gkig4nPi1CWc4Z50GBsjE4ygSE7hMpl/TwID2an2Cck=",
+    "lastModified": 1786629091
+  }
+}

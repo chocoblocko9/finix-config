@@ -5,8 +5,21 @@
   lib,
   ...
 }:
+let
+  libconfuse = pkgs.libconfuse.overrideAttrs (finalAttrs: {
+    version = "3.4";
+    src = pkgs.fetchFromGitHub {
+      owner = "libconfuse";
+      repo = "libconfuse";
+      rev = "v${finalAttrs.version}";
+      hash = "sha256-sC8O6vcMKvRdRCTXpKl6lgmzFUVG8/LBE7XsGX8F9e4=";
+    };
+    patches = [ ];
+  });
+in
 {
   imports = with modules; [
+    cups
     ddccontrol
     dinit
     dma
@@ -42,8 +55,63 @@
     zfs
   ];
 
+  programs.pipewire.package = pkgs.callPackage ./pipewire/package.nix {
+    logindSupport = false;
+    enableSystemd = false;
+  };
+
+  # finit.services.ddccontrol.path = [ pkgs.lsof ];
+  finit.services.ddccontrol.reload-signal = "none";
+
   profiles.laptop.enable = true;
-  profiles.laptop.hardwareSupport = "minimal";
+  profiles.laptop.hardwareSupport = "standard";
+  # profiles.laptop.user = "aaron";
+
+  services.sessiond.enable = true;
+  services.sessiond-uaccess.enable = true;
+  services.sessiond-uaccess.package = pkgs.sessiond-uaccess.override {
+    udev = pkgs.libudev-zero;
+  };
+
+  # TODO: add to community-modules/modules/profiles/laptop/default.nix
+  services.sessiond.settings = {
+    power = lib.optionalAttrs config.programs.zzz.enable {
+      reboot = [ "/run/current-system/sw/bin/reboot" ];
+      poweroff = [ "/run/current-system/sw/bin/poweroff" ];
+      suspend = [
+        "${config.programs.zzz.package}/bin/zzz"
+        "-z"
+      ];
+      hibernate = [
+        "${config.programs.zzz.package}/bin/zzz"
+        "-Z"
+      ];
+    };
+  };
+
+  # TODO: i guess this is standard laptop stuff...
+  # services.sessiond-backlight.enable = true;
+  finit.services.sessiond-backlight = {
+    command = "${pkgs.sessiond-backlight}/bin/sessiond-backlight --log-target syslog";
+    conditions = [
+      "service/dbus/ready"
+      "service/sessiond/ready"
+    ];
+  };
+
+  services.rtkit.extraGroups = lib.mkForce [ ];
+  services.power-profiles-daemon.extraGroups = lib.mkForce [ ];
+
+  specialisation.gardendevd = {
+    profiles.laptop.hardwareSupport = lib.mkForce "full";
+    services.gardendevd.package = pkgs.gardendevd.override { uaccessSupport = false; };
+    services.gvfs.enable = true;
+    services.udisks2.enable = true;
+  };
+
+  specialisation.mdevd = {
+    profiles.laptop.hardwareSupport = lib.mkForce "minimal";
+  };
 
   # services.turnstile.enable = true;
   # services.turnstile.settings = {
@@ -68,38 +136,12 @@
   #environment.binsh = "${pkgs.dash}/bin/dash";
   #programs.coreutils.package = pkgs.uutils-coreutils-noprefix;
 
-  finit.package = pkgs.finit.overrideAttrs (o: {
-    version = "5.0";
-    src = pkgs.fetchFromGitHub {
-      owner = "finit-project";
-      repo = "finit";
-      rev = "ad8ed05d64a4e274e39ac2d061fe8c3aa8a87c22";
-      sha256 = "sha256-SJTnrcgRx/M07pOQAnm+LeiXSq9YGCON2yHLaKCMyJw=";
-    };
-
-    buildInputs = o.buildInputs ++ [ pkgs.util-linuxMinimal.dev ];
-
-    postPatch = (o.postPatch or "") + ''
-      substituteInPlace keventd/uevent.c \
-        --replace-fail '"/sbin/modprobe", "modprobe"' '"${pkgs.kmod}/bin/modprobe", "modprobe"' \
-        --replace-fail '"/usr/lib/firmware/' '"/run/current-system/firmware/lib/firmware/'
-
-      substituteInPlace keventd/builtin.c \
-        --replace-fail  '"/lib/udev/hwdb.d"' '"/run/current-system/sw/lib/udev/hwdb.d"' \
-        --replace-fail  '"/usr/share/hwdata/usb.ids"' '"${pkgs.hwdata}/share/hwdata/usb.ids"'
-    '';
-  });
+  finit.package = pkgs.callPackage ./finit.nix { };
 
   # security.wrappers.X.enable = lib.mkForce false;
   # programs.xorg.enable = true;
   # programs.openbox.enable = true;
   # programs.lxqt.xsession.enable = true;
-
-  specialisation.gardendevd = {
-    profiles.laptop.hardwareSupport = lib.mkForce "standard";
-
-    # finit.services.keventd.command = "${config.finit.package}/libexec/finit/keventd -p";
-  };
 
   programs.limine.settings = {
     interface_resolution = "2256x1504";
@@ -181,7 +223,7 @@
   };
 
   finit.services.wifid = {
-    enable = config.services.iwd.enable;
+    enable = false; # config.services.iwd.enable;
     command = pkgs.callPackage ./wifid/package.nix { };
     log = true;
     nohup = true;
@@ -225,12 +267,17 @@
     ''
   ];
 
+  # programs.modprobe.package = pkgs.busybox.override {
+  #   extraConfig = ''
+  #     CONFIG_DEFAULT_MODULES_DIR "/run/booted-system/kernel-modules/lib/modules"
+  #   '';
+  # };
+
   # https://forums.virtualbox.org/viewtopic.php?p=556540#p556540
-  environment.etc."modprobe.d/blacklist-kvm.conf".text = ''
-    # kernel 6.12 and later ship with kvm enabled by default, which breaks vbox
-    blacklist kvm
-    blacklist kvm_intel
-  '';
+  programs.modprobe.blacklist = {
+    kvm = true;
+    kvm_intel = true;
+  };
 
   programs.dma.enable = true;
   programs.dma.settings = {
@@ -254,7 +301,6 @@
   programs.nano.defaultEditor = false;
   programs.niri.enable = true;
   programs.noisetorch.enable = true;
-  #programs.plasma.enable = true;
   programs.plymouth.enable = lib.mkForce false;
   programs.plymouth.settings = {
     Daemon = {
@@ -292,13 +338,13 @@
   services.dropbear.enable = true;
   services.fcron.systab = lib.mkBefore [ "MAILTO=aaron@fosslib.net" ]; # TODO: fcron environment variables...
   services.flatpak.enable = true;
-  services.flatpak.extraGroups = lib.optionals config.services.seatd.enable [
-    config.services.seatd.group
-  ];
+  #services.flatpak.extraGroups = lib.optionals config.services.seatd.enable [
+  #  config.services.seatd.group
+  #];
   services.fprintd.enable = true;
-  services.fprintd.extraGroups = lib.optionals config.services.seatd.enable [
-    config.services.seatd.group
-  ];
+  #services.fprintd.extraGroups = lib.optionals config.services.seatd.enable [
+  #  config.services.seatd.group
+  #];
   services.fstrim.enable = true;
   services.sysklogd.enable = true;
   services.sysklogd.extraConfig = ''
@@ -340,6 +386,9 @@
       "root"
       "@wheel"
     ];
+
+    substituters = [ "https://finix.cachix.org" ];
+    trusted-public-keys = [ "finix.cachix.org-1:0ejikHDeCp0UErsduUUHcg9IJczY2/h2e5132Z/As/c=" ];
   };
   services.thermald.enable = true;
   services.tzupdate.enable = true;
@@ -375,6 +424,8 @@
 
     pkgs.xfconf
     pkgs.thunar
+
+    pkgs.sessiond-backlight
   ];
 
   fonts.packages = with pkgs; [
@@ -396,29 +447,20 @@
     shell = pkgs.fish;
     passwordFile = config.sops.secrets."aaron/password".path;
 
-    extraGroups = [
-      config.hardware.i2c.group
-      config.hardware.uinput.group
+    extraGroups = lib.mkForce [
       config.services.seatd.group
-
-      "audio"
-      # "gamemode"
-      "incus-admin"
-      "input"
-      "keyd"
-      "kvm"
-      "vboxusers"
-      "video"
       "wheel"
+      "vboxusers"
 
-      # TODO: drop this - i don't think "tty" is needed anymore with the new `programs.xorg` module
-      config.programs.shadow.settings.TTYGROUP
+      config.hardware.i2c.group
     ];
 
     packages = [
       pkgs.libreoffice
       pkgs.nautilus
-      pkgs.noctalia-shell
+      (pkgs.noctalia.override {
+        polkit = config.services.polkit.package;
+      })
       pkgs.rclone
       pkgs.starship
       pkgs.syncthing
@@ -449,7 +491,14 @@
     ];
   };
 
+  environment.pathsToLink = [ "/share/X11" ];
   environment.systemPackages = [
+    pkgs.youtube-tui
+    pkgs.mpv
+    pkgs.yt-dlp
+
+    pkgs.libX11
+
     pkgs.gnome-themes-extra
     pkgs.kdePackages.breeze-icons
     pkgs.xfconf
@@ -460,7 +509,6 @@
     pkgs.ghostty
     pkgs.kanshi
     pkgs.musikcube
-    pkgs.swayidle
 
     pkgs.mailutils
     pkgs.man
