@@ -1,19 +1,19 @@
 {
   "community-modules": {
-    "type": "path",
-    "path": "/home/aaron/code/community-modules",
-    "lastModified": 1785707379,
-    "mtimeNanos": 1785707379624951816,
-    "treeSize": 403370,
-    "treeEntries": 600
+    "type": "github",
+    "owner": "finix-community",
+    "repo": "community-modules",
+    "rev": "21b523591a7f35ef6508e1bdc999c6ea3b772fd2",
+    "narHash": "sha256-f4Zpb5CIm6/47LXk3Lo0Rku6E6UPQJpaov4GiULMPSs=",
+    "lastModified": 1787609289
   },
   "finix": {
-    "type": "path",
-    "path": "/home/aaron/code/finix/v5",
-    "lastModified": 1787001665,
-    "mtimeNanos": 1787001665880873073,
-    "treeSize": 1266434,
-    "treeEntries": 406
+    "type": "github",
+    "owner": "finix-community",
+    "repo": "finix",
+    "rev": "6339cde88b552ebbd41ba914935c616f5dd8eb51",
+    "narHash": "sha256-c0yTLq/Gb0ySXZleFBbbuH6QSQeU/lSzAiFAiS2PqYc=",
+    "lastModified": 1787022329
   },
   "nixpkgs": {
     "type": "github",

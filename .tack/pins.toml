@@ -32,10 +32,10 @@ url = "github:NixOS/nixpkgs?ref=nixos-unstable"
 url = "github:Mic92/sops-nix"
 
 [inputs.community-modules]
-url = "path:/home/aaron/code/community-modules"
+url = "github:finix-community/community-modules?ref=profiles/laptop-sessiond"
 
 [inputs.finix]
-url = "path:/home/aaron/code/finix/v5"
+url = "github:finix-community/finix?ref=v5"
 
 [inputs.sessiond-uaccess]
 url = "git+https://tangled.org/r0chd.pl/sessiond-uaccess"

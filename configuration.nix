@@ -5,18 +5,6 @@
   lib,
   ...
 }:
-let
-  libconfuse = pkgs.libconfuse.overrideAttrs (finalAttrs: {
-    version = "3.4";
-    src = pkgs.fetchFromGitHub {
-      owner = "libconfuse";
-      repo = "libconfuse";
-      rev = "v${finalAttrs.version}";
-      hash = "sha256-sC8O6vcMKvRdRCTXpKl6lgmzFUVG8/LBE7XsGX8F9e4=";
-    };
-    patches = [ ];
-  });
-in
 {
   imports = with modules; [
     cups
@@ -38,7 +26,6 @@ in
     keyd
     labwc
     laptop
-    lxqt
     mangowc
     micro
     niri
@@ -141,7 +128,6 @@ in
   # security.wrappers.X.enable = lib.mkForce false;
   # programs.xorg.enable = true;
   # programs.openbox.enable = true;
-  # programs.lxqt.xsession.enable = true;
 
   programs.limine.settings = {
     interface_resolution = "2256x1504";
@@ -292,7 +278,6 @@ in
   programs.hyprland.enable = true;
   programs.hyprlock.enable = true;
   programs.labwc.enable = true;
-  programs.lxqt.enable = true;
   programs.gnome-keyring.enable = true;
   programs.mango.enable = true;
   programs.micro.enable = true;
@@ -569,7 +554,16 @@ in
     })
     pkgs.quasselClient
     (pkgs.signal-desktop.override { commandLineArgs = "--password-store=gnome-libsecret"; })
-    pkgs.slack
+    (pkgs.slack.override (prev: {
+      callPackage =
+        path: args:
+        prev.callPackage path (
+          args
+          // {
+            systemd = pkgs.systemdLibs;
+          }
+        );
+    }))
 
     pkgs.bluetui
     pkgs.framework-tool
