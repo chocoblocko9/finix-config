@@ -11,7 +11,18 @@
   }:
   let
     pkgs = import nixpkgs {
-      config.allowUnfree = true;
+      config = {
+        allowUnfree = true;
+        problems.handlers = {
+          openjdk.broken = "warn"; # or "ignore"
+        };
+      };
+
+      localSystem = {
+        config = "x86_64-unknown-linux-musl";
+        system = "x86_64-linux";
+      };
+
       overlays = [
         (final: prev: {
           xdg-desktop-portal = prev.xdg-desktop-portal.override { enableSystemd = false; };
@@ -24,6 +35,7 @@
         })
 
         sops-nix.overlays.default
+        (import ./musl-overlay.nix)
       ];
     };
   in

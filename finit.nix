@@ -29,7 +29,7 @@ let
       owner = "libconfuse";
       repo = "libconfuse";
       rev = "v${finalAttrs.version}";
-      hash = "sha256-sC8O6vcMKvRdRCTXpKl6lgmzFUVG8/LBE7XsGX8F9e4=";
+      hash = "sha256-iqH7XH/ZEcGVFEQ7t97o6BqdrEuo+3mRJXOmsmWZ7to=";
     };
     patches = [ ];
   });

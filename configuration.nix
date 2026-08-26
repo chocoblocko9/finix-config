@@ -42,11 +42,6 @@
     zfs
   ];
 
-  programs.pipewire.package = pkgs.callPackage ./pipewire/package.nix {
-    logindSupport = false;
-    enableSystemd = false;
-  };
-
   # finit.services.ddccontrol.path = [ pkgs.lsof ];
   finit.services.ddccontrol.reload-signal = "none";
 
@@ -188,12 +183,6 @@
     config.services.openssh.package or pkgs.openssh
   ];
 
-  sops.validateSopsFiles = false;
-  sops.defaultSopsFile = ./secrets.yaml;
-  sops.age.sshKeyPaths = [ "/var/lib/sshd/ssh_host_ed25519_key" ];
-
-  sops.secrets."aaron/password".neededForUsers = true;
-
   networking.hostName = "framework";
   networking.hostId = "a3c6de71";
 
@@ -265,7 +254,7 @@
     kvm_intel = true;
   };
 
-  programs.dma.enable = true;
+  # programs.dma.enable = true;
   programs.dma.settings = {
     SMARTHOST = "smtp.fastmail.com";
     PORT = 465;
@@ -275,11 +264,13 @@
     AUTHPATH = "/etc/dma/auth.conf";
   };
   programs.fish.enable = true;
+  /*
   programs.hyprland.enable = true;
   programs.hyprlock.enable = true;
+  */
   programs.labwc.enable = true;
   programs.gnome-keyring.enable = true;
-  programs.mango.enable = true;
+  # programs.mango.enable = true;
   programs.micro.enable = true;
   programs.micro.defaultEditor = true;
   programs.nano.enable = true;
@@ -313,7 +304,6 @@
   };
   programs.seahorse.enable = true;
   programs.sway.enable = true;
-  programs.virtualbox.enable = true;
   programs.xwayland-satellite.enable = true;
 
   services.cups.enable = true;
@@ -426,11 +416,9 @@
     proggyfonts
   ];
 
-  users.users.root.passwordFile = config.sops.secrets."aaron/password".path;
   users.users.aaron = {
     isNormalUser = true;
     shell = pkgs.fish;
-    passwordFile = config.sops.secrets."aaron/password".path;
 
     extraGroups = lib.mkForce [
       config.services.seatd.group
@@ -441,7 +429,7 @@
     ];
 
     packages = [
-      pkgs.libreoffice
+      # pkgs.libreoffice
       pkgs.nautilus
       (pkgs.noctalia.override {
         polkit = config.services.polkit.package;
@@ -462,7 +450,6 @@
   users.users.test = {
     isNormalUser = true;
     shell = pkgs.fish;
-    passwordFile = config.sops.secrets."aaron/password".path;
 
     extraGroups = [
       config.hardware.i2c.group
@@ -478,9 +465,9 @@
 
   environment.pathsToLink = [ "/share/X11" ];
   environment.systemPackages = [
-    pkgs.youtube-tui
-    pkgs.mpv
-    pkgs.yt-dlp
+    # pkgs.youtube-tui
+    # pkgs.mpv
+    # pkgs.yt-dlp
 
     pkgs.libX11
 
@@ -515,6 +502,7 @@
     pkgs.tree
     pkgs.wget
 
+    /*
     (pkgs.chromium.override {
       commandLineArgs = [
         # "--enable-features=AcceleratedVideoEncoder"
@@ -523,12 +511,12 @@
         "--enable-zero-copy"
       ];
     })
+    */
     pkgs.firefox
     pkgs.qbittorrent
-    pkgs.steam
-    pkgs.steam.run
     pkgs.xarchiver
 
+    /*
     (pkgs.vscode-with-extensions.override {
       vscodeExtensions = with pkgs.vscode-extensions; [
         bbenoist.nix
@@ -539,10 +527,12 @@
         rust-lang.rust-analyzer
       ];
     })
+    */
 
-    pkgs.discord
-    (pkgs.element-desktop.override { commandLineArgs = "--password-store=gnome-libsecret"; })
-    pkgs.joplin-desktop
+    # pkgs.discord
+    # (pkgs.element-desktop.override { commandLineArgs = "--password-store=gnome-libsecret"; })
+    # pkgs.joplin-desktop
+    /*
     (pkgs.pidgin.override {
       plugins = with pkgs.pidginPackages; [
         pidgin-otr
@@ -552,8 +542,9 @@
         # purple-plugin-pack
       ];
     })
+    */
     pkgs.quasselClient
-    (pkgs.signal-desktop.override { commandLineArgs = "--password-store=gnome-libsecret"; })
+    # (pkgs.signal-desktop.override { commandLineArgs = "--password-store=gnome-libsecret"; })
     (pkgs.slack.override (prev: {
       callPackage =
         path: args:
@@ -578,7 +569,7 @@
     pkgs.nettools
 
     pkgs.bustle
-    pkgs.d-spy
+    # pkgs.d-spy
     pkgs.dconf-editor
 
     pkgs.catppuccin-cursors.mochaLight
@@ -596,9 +587,9 @@
   ];
 
   hardware.graphics.enable = true;
-  hardware.graphics.enable32Bit = true;
+  hardware.graphics.enable32Bit = lib.mkForce false;
 
   # https://wiki.nixos.org/wiki/Accelerated_Video_Playback#Intel
   hardware.graphics.extraPackages = [ pkgs.intel-media-driver ];
-  hardware.graphics.extraPackages32 = [ pkgs.pkgsi686Linux.intel-media-driver ];
+  hardware.graphics.extraPackages32 = lib.mkForce [ ];
 }

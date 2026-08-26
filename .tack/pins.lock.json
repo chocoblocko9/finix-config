@@ -17,11 +17,11 @@
   },
   "nixpkgs": {
     "type": "github",
-    "owner": "NixOS",
+    "owner": "chocoblocko9",
     "repo": "nixpkgs",
-    "rev": "ffb3c9b700e759be2ef13237c9d8f953b32a1e46",
-    "narHash": "sha256-RD2kNWCG+Bjo6h+JVjWVNntZs2GtRoeY2xHjts/FNkA=",
-    "lastModified": 1787135253
+    "rev": "2d6d941f5b2b9a00e935c57e33d73dac69b38f99",
+    "narHash": "sha256-IGDTLMG6/ZAyNBjy9uBbDBPIbF3GBCryqkomJkpQ3uw=",
+    "lastModified": 1787766693
   },
   "sessiond": {
     "type": "git",

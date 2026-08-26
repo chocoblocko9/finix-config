@@ -26,7 +26,8 @@ nixpkgs = "nixpkgs"
 [inputs]
 
 [inputs.nixpkgs]
-url = "github:NixOS/nixpkgs?ref=nixos-unstable"
+# url = "github:NixOS/nixpkgs?ref=nixos-unstable"
+url = "github:chocoblocko9/nixpkgs?ref=working"
 
 [inputs.sops-nix]
 url = "github:Mic92/sops-nix"
